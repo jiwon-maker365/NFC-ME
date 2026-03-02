@@ -179,7 +179,7 @@
                     <i data-lucide="phone" class="text-orange-500 mb-2" id="icon-phone"></i>
                     <span class="text-xs text-gray-400 uppercase font-bold tracking-widest" id="txt-label-mobile">Mobile</span>
                 </a>
-                <a href="mailto:support@megamedical.co.kr" class="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors">
+                <a id="link-email-direct" href="mailto:jwha@megamedical.co.kr" class="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors">
                     <i data-lucide="mail" class="text-orange-500 mb-2" id="icon-mail"></i>
                     <span class="text-xs text-gray-400 uppercase font-bold tracking-widest" id="txt-label-email">Email</span>
                 </a>
@@ -287,6 +287,7 @@
                 const t = translations.nikke;
                 updateUI(t, "LN", "https://nikke-global.com/download/pc-download6/index.html");
                 document.getElementById('txt-nikke-id').classList.remove('hidden');
+                document.getElementById('link-email-direct').href = "mailto:luna_ark@nikke.com";
                 
                 // Icon colors
                 document.getElementById('icon-phone').classList.replace('text-orange-500', 'text-red-500');
@@ -301,6 +302,7 @@
             const t = translations[currentLang];
             updateUI(t, "JW", "http://www.megamedical.co.kr");
             document.getElementById('txt-nikke-id').classList.add('hidden');
+            document.getElementById('link-email-direct').href = "mailto:jwha@megamedical.co.kr";
             
             // Icon colors
             document.getElementById('icon-phone').classList.replace('text-red-500', 'text-orange-500');
@@ -327,35 +329,41 @@
             const data = isNikkeMode ? {
                 fn: '루나 (지휘관)',
                 org: '지상탈환군-전초기지',
-                title: '지휘관 (Commander)',
+                title: '지휘관 (10254678)',
                 addr: '방주 전초기지 지휘실',
-                email: 'luna_ark@nikke.com',
-                phone: '010-5106-5802'
+                email: 'hajw2675@nvaver.com',
+                phone: '010-2792-8993'
             } : {
                 fn: '하지원',
                 org: '메가메디칼',
                 title: '영업기획팀 사원',
                 addr: '서울특별시 강남구 봉은사로 439 CC빌딩 5층',
-                email: 'support@megamedical.co.kr',
+                email: 'jwha@megamedical.co.kr',
                 phone: '010-5106-5802'
             };
 
             const vcard = `BEGIN:VCARD
 VERSION:3.0
+REV:${new Date().toISOString()}
+N:${data.fn.split(' ')[0]};;;;
 FN:${data.fn}
 ORG:${data.org}
 TITLE:${data.title}
 TEL;TYPE=CELL,VOICE:${data.phone}
 ADR;TYPE=WORK,POSTAL:;;${data.addr};;;;
-EMAIL:${data.email}
+EMAIL;TYPE=INTERNET,PREF:${data.email}
 END:VCARD`;
 
-            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.download = `${data.fn}_명함.vcf`;
-            a.href = url;
-            a.click();
+            // URI encoded data to trigger system viewer directly if possible
+            const uri = "data:text/vcard;charset=utf-8," + encodeURIComponent(vcard);
+            
+            const link = document.createElement("a");
+            link.setAttribute("href", uri);
+            link.setAttribute("download", `${data.fn}.vcf`);
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
     </script>
 </body>
