@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Card - Jiwon Ha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        /* Glitch Animation for transition */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); filter: hue-rotate(90deg); }
+            40% { transform: translate(5px, -5px); filter: contrast(150%); }
+            60% { transform: translate(-5px, -2px); }
+            80% { transform: translate(2px, 2px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch-active {
+            animation: glitch 0.3s linear infinite;
+        }
+
+        /* NIKKE Theme Mode */
+        body.nikke-mode { background-color: #0a0a0a; }
+        .nikke-mode .card-container { 
+            background: #111; 
+            color: white; 
+            border: 1px solid #ff4655; 
+            box-shadow: 0 0 30px rgba(255, 70, 85, 0.2);
+        }
+        .nikke-mode .header-bg { background: #111; border-bottom: 2px solid #ff4655; }
+        .nikke-mode .profile-circle { 
+            background: #111; 
+            border-color: #ff4655; 
+            color: #ff4655; 
+            text-shadow: 0 0 10px rgba(255, 70, 85, 0.8);
+        }
+        .nikke-mode .info-box { background-color: #1a1a1a; border-color: #333; }
+        .nikke-mode .text-gray-800, .nikke-mode .text-gray-700 { color: #eee; }
+        .nikke-mode .text-gray-500, .nikke-mode .text-gray-400 { color: #999; }
+        .nikke-mode .btn-primary { 
+            background-color: #ff4655; 
+            box-shadow: 0 0 20px rgba(255, 70, 85, 0.5); 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header-bg {
+            height: 120px;
+            background: #fff;
+            position: relative;
+            border-bottom: 2px solid #f97316;
+            transition: all 0.5s ease;
+        }
+
+        .profile-circle {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 3px solid #f97316;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -50px;
+            left: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #f97316;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .content {
+            padding: 70px 30px 40px 30px;
+        }
+
+        .btn-primary {
+            background-color: #f97316;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+            filter: brightness(0.9);
+        }
+
+        .info-box {
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 15px;
+            padding: 15px;
+            transition: all 0.2s;
+        }
+
+        #logo-trigger { cursor: pointer; user-select: none; }
+        
+        /* Reset Button Styling */
+        #reset-btn {
+            display: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        #reset-btn:hover { transform: rotate(90deg); }
+        .nikke-mode #reset-btn { display: block; }
+        .nikke-mode #lang-switch { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="card-container" id="main-card">
+        <!-- Language Switch / Reset Button -->
+        <div class="absolute top-5 left-5 z-20 flex gap-2" id="ui-top-left">
+            <div id="lang-switch" class="flex gap-2">
+                <button onclick="setLang('kr')" id="lang-kr" class="px-3 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-600 border border-orange-200">KR</button>
+                <button onclick="setLang('en')" id="lang-en" class="px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-400">EN</button>
+            </div>
+            <div id="reset-btn" onclick="resetToNormal()" class="p-2 rounded-full bg-red-950/50 text-red-500 border border-red-500/50">
+                <i data-lucide="x" size="20"></i>
+            </div>
+        </div>
+
+        <!-- Logo Area (Secret Trigger) -->
+        <div class="header-bg flex justify-end items-center px-8">
+            <div class="text-right" id="logo-trigger" onclick="handleLogoClick()">
+                <div class="text-orange-600 font-black text-xl leading-tight logo-text">mega</div>
+                <div class="text-blue-900 font-bold text-sm tracking-tighter logo-subtext">MEDICAL</div>
+            </div>
+            <div class="profile-circle" id="profile-initial">JW</div>
+        </div>
+
+        <div class="content" id="card-content">
+            <!-- Name & Title -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 inline-block mr-2" id="txt-name">하지원</h1>
+                <span class="text-lg text-gray-400 font-light" id="txt-name-en">Jiwon Ha</span>
+                <div class="mt-1 text-gray-500 font-medium" id="txt-dept-title">
+                    영업기획팀 <span class="text-orange-500 ml-1" id="txt-role">| 사원</span>
+                </div>
+                <div class="w-10 h-1 bg-orange-500 mt-3 rounded-full" id="accent-bar"></div>
+            </div>
+
+            <!-- Main Action: Save Contact -->
+            <button onclick="downloadVCard()" class="w-full btn-primary py-4 rounded-2xl font-bold text-lg mb-6 flex items-center justify-center gap-3 shadow-lg shadow-orange-200">
+                <i data-lucide="contact"></i>
+                <span id="txt-btn-save">연락처 저장하기</span>
+            </button>
+
+            <!-- Quick Contact Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <a href="tel:01051065802" class="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors">
+                    <i data-lucide="phone" class="text-orange-500 mb-2" id="icon-phone"></i>
+                    <span class="text-xs text-gray-400 uppercase font-bold tracking-widest" id="txt-label-mobile">Mobile</span>
+                </a>
+                <a href="mailto:support@megamedical.co.kr" class="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors">
+                    <i data-lucide="mail" class="text-orange-500 mb-2" id="icon-mail"></i>
+                    <span class="text-xs text-gray-400 uppercase font-bold tracking-widest" id="txt-label-email">Email</span>
+                </a>
+            </div>
+
+            <!-- Links & Location -->
+            <div class="space-y-4">
+                <a id="link-website" href="http://www.megamedical.co.kr" target="_blank" class="info-box flex items-center justify-between group">
+                    <div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1" id="txt-label-website">Official Website</p>
+                        <p class="text-sm font-bold text-gray-700" id="txt-website-name">메가메디칼 공식 홈페이지</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="text-gray-300 group-hover:text-orange-500 transition-colors"></i>
+                </a>
+
+                <div class="info-box">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1" id="txt-label-location">Office Location</p>
+                    <p class="text-sm font-bold text-gray-700 mb-1" id="txt-location-hq">본사 (Seoul HQ)</p>
+                    <p class="text-xs text-gray-500 leading-relaxed" id="txt-location-addr">
+                        서울특별시 강남구 봉은사로 439 (CC빌딩 5층)
+                    </p>
+                    <p class="text-[10px] mt-2 text-red-500 font-bold hidden animate-pulse" id="txt-nikke-id">SYSTEM CONNECTED: ID 10254678</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-12 text-center">
+                <p class="text-[10px] text-gray-300 font-bold tracking-[0.2em] uppercase" id="txt-footer">We do your ENT / Mega Medical</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentLang = 'kr';
+        let clickCount = 0;
+        let isNikkeMode = false;
+
+        const translations = {
+            kr: {
+                name: "하지원", nameEn: "Jiwon Ha", role: "| 사원", dept: "영업기획팀",
+                save: "연락처 저장하기", mobile: "Mobile", email: "Email",
+                webLabel: "Official Website", webName: "메가메디칼 공식 홈페이지",
+                locLabel: "Office Location", locHq: "본사 (Seoul HQ)",
+                locAddr: "서울특별시 강남구 봉은사로 439 (CC빌딩 5층)",
+                footer: "We do your ENT / Mega Medical"
+            },
+            en: {
+                name: "Jiwon Ha", nameEn: "", role: "| Assistant", dept: "Sales Planning Team",
+                save: "Save Contact", mobile: "Mobile", email: "Email",
+                webLabel: "Official Website", webName: "Mega Medical Official Site",
+                locLabel: "Office Location", locHq: "Seoul HQ",
+                locAddr: "5F, CC Bldg, 439 Bongeunsa-ro, Gangnam-gu, Seoul",
+                footer: "We do your ENT / Mega Medical"
+            },
+            nikke: {
+                name: "루나", nameEn: "[LUNA]", role: "| 지휘관", dept: "지휘실",
+                save: "지휘관 정보 등록", mobile: "COMM", email: "ENCRYPTED",
+                webLabel: "The Ark Operations", webName: "승리의 여신: 니케 공식 작전지",
+                locLabel: "Base Location", locHq: "방주 (The Ark)",
+                locAddr: "전초기지 (Outpost)",
+                footer: "VICTORY IS OURS / GODDESS OF VICTORY: NIKKE"
+            }
+        };
+
+        function setLang(lang) {
+            if (isNikkeMode) return;
+            currentLang = lang;
+            const t = translations[lang];
+            
+            document.getElementById('txt-name').innerText = t.name;
+            document.getElementById('txt-name-en').innerText = t.nameEn;
+            document.getElementById('txt-dept-title').innerHTML = `${t.dept} <span class="text-orange-500 ml-1" id="txt-role">${t.role}</span>`;
+            document.getElementById('txt-btn-save').innerText = t.save;
+            document.getElementById('txt-website-name').innerText = t.webName;
+            document.getElementById('txt-location-hq').innerText = t.locHq;
+            document.getElementById('txt-location-addr').innerText = t.locAddr;
+            document.getElementById('txt-footer').innerText = t.footer;
+
+            document.getElementById('lang-kr').className = lang === 'kr' ? 'px-3 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-600 border border-orange-200' : 'px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-400';
+            document.getElementById('lang-en').className = lang === 'en' ? 'px-3 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-600 border border-orange-200' : 'px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-400';
+        }
+
+        function handleLogoClick() {
+            if (isNikkeMode) return;
+            clickCount++;
+            if (clickCount >= 7) {
+                activateNikkeMode();
+                clickCount = 0;
+            }
+            clearTimeout(window.clickTimer);
+            window.clickTimer = setTimeout(() => clickCount = 0, 3000);
+        }
+
+        function activateNikkeMode() {
+            const card = document.getElementById('main-card');
+            card.classList.add('glitch-active');
+            
+            setTimeout(() => {
+                isNikkeMode = true;
+                card.classList.remove('glitch-active');
+                document.body.classList.add('nikke-mode');
+                
+                const t = translations.nikke;
+                updateUI(t, "LN", "https://nikke-global.com/download/pc-download6/index.html");
+                document.getElementById('txt-nikke-id').classList.remove('hidden');
+                
+                // Icon colors
+                document.getElementById('icon-phone').classList.replace('text-orange-500', 'text-red-500');
+                document.getElementById('icon-mail').classList.replace('text-orange-500', 'text-red-500');
+            }, 300);
+        }
+
+        function resetToNormal() {
+            isNikkeMode = false;
+            document.body.classList.remove('nikke-mode');
+            
+            const t = translations[currentLang];
+            updateUI(t, "JW", "http://www.megamedical.co.kr");
+            document.getElementById('txt-nikke-id').classList.add('hidden');
+            
+            // Icon colors
+            document.getElementById('icon-phone').classList.replace('text-red-500', 'text-orange-500');
+            document.getElementById('icon-mail').classList.replace('text-red-500', 'text-orange-500');
+        }
+
+        function updateUI(t, initial, webLink) {
+            document.getElementById('profile-initial').innerText = initial;
+            document.getElementById('link-website').href = webLink;
+            document.getElementById('txt-name').innerText = t.name;
+            document.getElementById('txt-name-en').innerText = t.nameEn;
+            document.getElementById('txt-dept-title').innerHTML = `${t.dept} <span class="${isNikkeMode ? 'text-red-500' : 'text-orange-500'} ml-1">${t.role}</span>`;
+            document.getElementById('txt-btn-save').innerText = t.save;
+            document.getElementById('txt-website-name').innerText = t.webName;
+            document.getElementById('txt-location-hq').innerText = t.locHq;
+            document.getElementById('txt-location-addr').innerText = t.locAddr;
+            document.getElementById('txt-footer').innerText = t.footer;
+            
+            const accent = document.getElementById('accent-bar');
+            accent.className = `w-10 h-1 mt-3 rounded-full ${isNikkeMode ? 'bg-red-500' : 'bg-orange-500'}`;
+        }
+
+        function downloadVCard() {
+            const data = isNikkeMode ? {
+                fn: '루나 (지휘관)',
+                org: '지상탈환군-전초기지',
+                title: '지휘관 (Commander)',
+                addr: '방주 전초기지 지휘실',
+                email: 'luna_ark@nikke.com',
+                phone: '010-5106-5802'
+            } : {
+                fn: '하지원',
+                org: '메가메디칼',
+                title: '영업기획팀 사원',
+                addr: '서울특별시 강남구 봉은사로 439 CC빌딩 5층',
+                email: 'support@megamedical.co.kr',
+                phone: '010-5106-5802'
+            };
+
+            const vcard = `BEGIN:VCARD
+VERSION:3.0
+FN:${data.fn}
+ORG:${data.org}
+TITLE:${data.title}
+TEL;TYPE=CELL,VOICE:${data.phone}
+ADR;TYPE=WORK,POSTAL:;;${data.addr};;;;
+EMAIL:${data.email}
+END:VCARD`;
+
+            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = `${data.fn}_명함.vcf`;
+            a.href = url;
+            a.click();
+        }
+    </script>
+</body>
+</html>
